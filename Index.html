@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Katalog Kode HS Komoditas Perikanan</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@400;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap');
+
+  :root{
+    --paper: #EFF2EC;
+    --paper-raised: #FBFBF8;
+    --ink: #16302E;
+    --ink-soft: #4A625F;
+    --line: #C7D1C4;
+    --brick: #A8461F;
+    --brick-dim: #C97B54;
+    --seaweed: #3E6B5C;
+    --gold: #B98A2E;
+    --tide-blue: #3E6E82;
+    --shadow: 0 1px 0 rgba(22,48,46,0.06);
+  }
+
+  *{ box-sizing: border-box; }
+
+  html,body{
+    margin:0; padding:0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'IBM Plex Sans', sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body{
+    background-image:
+      repeating-linear-gradient(180deg, rgba(22,48,46,0.025) 0px, rgba(22,48,46,0.025) 1px, transparent 1px, transparent 34px);
+  }
+
+  .wrap{
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+  }
+
+  /* ---- Header / manifest stamp ---- */
+  header{
+    border-bottom: 3px double var(--ink);
+    padding-bottom: 22px;
+    margin-bottom: 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  .eyebrow{
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--seaweed);
+    margin: 0 0 8px;
+  }
+
+  h1{
+    font-family: 'Zilla Slab', serif;
+    font-weight: 700;
+    font-size: clamp(28px, 4vw, 40px);
+    line-height: 1.05;
+    margin: 0;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+  }
+
+  .stamp{
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--brick);
+    border: 1.5px dashed var(--brick-dim);
+    border-radius: 3px;
+    padding: 8px 14px;
+    transform: rotate(-2deg);
+    white-space: nowrap;
+    background: rgba(168,70,31,0.05);
+  }
+
+  .stamp b{ display:block; font-size: 15px; letter-spacing: 0.04em; }
+
+  /* ---- Search ---- */
+  .search-row{
+    display: flex;
+    gap: 10px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+
+  .search-box{
+    flex: 1;
+    min-width: 240px;
+    position: relative;
+  }
+
+  .search-box input{
+    width: 100%;
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 16px;
+    padding: 14px 16px 14px 44px;
+    border: 1.5px solid var(--ink);
+    border-radius: 4px;
+    background: var(--paper-raised);
+    color: var(--ink);
+    outline: none;
+    transition: box-shadow 0.15s ease, border-color 0.15s ease;
+  }
+
+  .search-box input:focus{
+    box-shadow: 0 0 0 3px rgba(62,107,92,0.18);
+    border-color: var(--seaweed);
+  }
+
+  .search-box svg{
+    position: absolute;
+    left: 14px; top: 50%;
+    transform: translateY(-50%);
+    width: 18px; height: 18px;
+    stroke: var(--ink-soft);
+  }
+
+  .filters{
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 22px;
+  }
+
+  .chip{
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    padding: 7px 13px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--paper-raised);
+    color: var(--ink-soft);
+    cursor: pointer;
+    transition: all 0.12s ease;
+    user-select: none;
+  }
+
+  .chip:hover{ border-color: var(--seaweed); color: var(--ink); }
+
+  .chip.active{
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--paper-raised);
+  }
+
+  .count-line{
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--ink-soft);
+    margin: 0 0 14px;
+    letter-spacing: 0.02em;
+  }
+
+  .count-line b{ color: var(--ink); }
+
+  /* ---- Table / ledger ---- */
+  .ledger{
+    border-top: 1.5px solid var(--ink);
+  }
+
+  .row{
+    display: grid;
+    grid-template-columns: 40px 1.6fr 1.4fr 1.2fr 130px;
+    gap: 14px;
+    align-items: center;
+    padding: 14px 10px;
+    border-bottom: 1px solid var(--line);
+    background: var(--paper-raised);
+    box-shadow: var(--shadow);
+  }
+
+  .row.head{
+    background: transparent;
+    box-shadow: none;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    color: var(--ink-soft);
+    padding: 8px 10px;
+    border-bottom: 1.5px solid var(--ink);
+  }
+
+  .row:not(.head):nth-child(odd){ background: rgba(62,107,92,0.035); }
+
+  .no{
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--ink-soft);
+  }
+
+  .name-en{
+    font-weight: 600;
+    font-size: 14.5px;
+    color: var(--ink);
+  }
+
+  .name-id{
+    font-size: 13.5px;
+    color: var(--ink);
+  }
+
+  .latin{
+    font-style: italic;
+    font-size: 13px;
+    color: var(--seaweed);
+  }
+
+  .hs-code{
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--brick);
+    background: rgba(168,70,31,0.08);
+    border: 1px dashed var(--brick-dim);
+    border-radius: 3px;
+    padding: 5px 9px;
+    text-align: center;
+    letter-spacing: 0.01em;
+  }
+
+  .status-tag{
+    display: inline-block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 2px 7px;
+    border-radius: 3px;
+    margin-top: 3px;
+  }
+
+  .status-segar{ background: rgba(62,107,92,0.14); color: var(--seaweed); }
+  .status-beku{ background: rgba(62,110,130,0.14); color: var(--tide-blue); }
+  .status-kering{ background: rgba(185,138,46,0.16); color: var(--gold); }
+  .status-hidup{ background: rgba(62,107,92,0.22); color: var(--seaweed); }
+  .status-olahan{ background: rgba(140,90,170,0.14); color: #7A5296; }
+  .status-lain{ background: rgba(22,48,46,0.08); color: var(--ink-soft); }
+
+  .empty{
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--ink-soft);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+  }
+
+  footer{
+    margin-top: 34px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--ink-soft);
+    letter-spacing: 0.03em;
+  }
+
+  /* ---- Mobile ---- */
+  @media (max-width: 720px){
+    .row{
+      grid-template-columns: 1fr;
+      gap: 4px;
+      padding: 16px 12px;
+    }
+    .row.head{ display: none; }
+    .no{ order: -1; }
+    .hs-code{ justify-self: start; width: fit-content; margin-top: 6px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div>
+      <p class="eyebrow">Panduan Ekspor · Komoditas Perikanan</p>
+      <h1>Katalog Kode HS<br>Ikan &amp; Hasil Laut</h1>
+    </div>
+    <div class="stamp">DISESUAIKAN DENGAN<br><b>KOMODITINYA</b></div>
+  </header>
+
+  <div class="search-row">
+    <div class="search-box">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+      <input id="searchInput" type="text" placeholder="Cari nama ikan, nama Indonesia, nama latin, atau kode HS…" autocomplete="off">
+    </div>
+  </div>
+
+  <div class="filters" id="filterRow"></div>
+
+  <p class="count-line" id="countLine"></p>
+
+  <div class="ledger">
+    <div class="row head">
+      <span>No</span>
+      <span>Nama (EN / ID)</span>
+      <span>Nama Latin</span>
+      <span>Status</span>
+      <span>Kode HS</span>
+    </div>
+    <div id="rows"></div>
+  </div>
+
+  <footer>Sumber: daftar komoditas ikan yang diunggah pengguna · Kode HS mengikuti kolom "KODE HS" pada dokumen asli. Selalu verifikasi ke BTKI / instansi bea cukai sebelum digunakan untuk dokumen resmi.</footer>
+
+</div>
+
+<script>
+const DATA = [
+[1,"FISH MAW","GELEMBUNG RENANG IKAN/PERUT IKAN KERING","disesuaikan dengan komoditinya","0305.72.19"],
+[2,"FRESH GROUPER FISH","IKAN KERAPU SEGAR","Epinephelus spp","0302.89.11"],
+[3,"FROZEN GROUPER FISH","IKAN KERAPU BEKU","Epinephelus spp","0303.89.11"],
+[4,"FRESH MACKEREL FISH","IKAN TENGGIRI SEGAR","Scomberomorus spp.","0302.59.00"],
+[5,"FROZEN MACKEREL FISH","IKAN TENGGIRI BEKU","Scomberomorus spp.","0303.59.90"],
+[6,"FRESH SILVER POMFRET FISH","IKAN BAWAL PUTIH SEGAR","Pampus argenteus","0302.59.00"],
+[7,"FROZEN SILVER POMFRET FISH","IKAN BAWAL PUTIH BEKU","Pampus argenteus","0303.59.20"],
+[8,"FRESH BLACK POMFRET FISH","IKAN BAWAL HITAM SEGAR","Parastromateus niger","0302.89.17"],
+[9,"FROZEN BLACK POMFRET FISH","IKAN BAWAL HITAM BEKU","Parastromateus niger","0303.89.17"],
+[10,"FRESH RED SNAPPER","IKAN KAKAP MERAH SEGAR/IKAN KAKAP MERAH MALABAR SEGAR/IKAN KAKAP MERAH BAKAU SEGAR","Lutjanus spp/Lutjanus malabaricus/Lutjanus argentimaculatus","0302.89.18"],
+[11,"FROZEN RED SNAPPER","IKAN KAKAP MERAH BEKU/IKAN KAKAP MERAH MALABAR BEKU/IKAN KAKAP MERAH BAKAU BEKU","Lutjanus spp/Lutjanus malabaricus/Lutjanus argentimaculatus","0303.89.18"],
+[12,"FROZEN MILK FISH","IKAN BANDENG BEKU","Chanos chanos","0303.89.23"],
+[13,"FRESH MILK FISH","IKAN BANDENG SEGAR","Chanos chanos","0303.89.23"],
+[14,"FROZEN BONELESS MILKFISH","IKAN BANDENG TANPA DURI BEKU","Chanos chanos","0303.89.23"],
+[15,"FRESH FLOUNDER FISH","IKAN SEBELAH SEGAR","Pseudorhombus spp/Paralichthys spp","0302.29.00"],
+[16,"FROZEN FLOUNDER FISH","IKAN SEBELAH BEKU","Pseudorhombus spp/Paralichthys spp","0303.39.00"],
+[17,"FRESH PIKE CONGER","IKAN MALONG SEGAR","Muraenesox cinereus","0302.89.19"],
+[18,"FROZEN PIKE CONGER","IKAN MALONG BEKU","Muraenesox cinereus","0303.89.19"],
+[19,"FRESH MOONSHINE FISH","IKAN BULAN BULAN SEGAR","Mene maculata","0302.89.29"],
+[20,"FROZEN MOONSHINE FISH","IKAN BULAN BULAN BEKU","Mene maculata","0303.89.29"],
+[21,"FRESH MOONFISH FILLET","DAGING BULAN BULAN SEGAR","Mene maculata","0304.59.00"],
+[22,"FROZEN MOONFISH FILLET","DAGING BULAN BULAN BEKU","Mene maculata","0304.99.90"],
+[23,"FRESH PONYFISH","IKAN OTEK SEGAR/IKAN PUPUT SEGAR","Leiognathus spp","0302.89.29"],
+[24,"FROZEN PONYFISH","IKAN OTEK BEKU/IKAN PUPUT BEKU","Leiognathus spp","0303.89.29"],
+[25,"FRESH QUEENFISH","FRESH QUEENFISH SEGAR","Scomberoides commersonnianus","0302.89.29"],
+[26,"FROZEN QUEENFISH","FRESH QUEENFISH BEKU","Scomberoides commersonnianus","0303.89.29"],
+[27,"FRESH BARRAMUNDI","IKAN KAKAP PUTIH SEGAR","Lates calcarifer","0302.89.19"],
+[28,"FROZEN BARRAMUNDI","IKAN KAKAP PUTIH BEKU","Lates calcarifer","0303.89.19"],
+[29,"FRESH THREADFIN BREAM","IKAN KURISI SEGAR/IKAN ARUT SEGAR","Nemipterus spp","0302.89.19"],
+[30,"FROZEN THREADFIN BREAM","IKAN KURISI BEKU/IKAN ARUT BEKU","Nemipterus spp","0303.89.19"],
+[31,"FRESH CROAKER","IKAN GULAMA SEGAR","Nibea spp","0302.89.19"],
+[32,"FROZEN CROAKER","IKAN GULAMA BEKU","Nibea spp","0303.89.19"],
+[33,"DRIED CROAKER","IKAN GULAMA KERING","Nibea spp","0305.69.10"],
+[34,"FRESH SEA CATFISH","IKAN MANYUNG SEGAR","Ariidae spp","0302.89.19"],
+[35,"FROZEN SEA CATFISH","IKAN MANYUNG BEKU","Ariidae spp","0303.89.19"],
+[36,"FROZEN SEA CATFISH ROE","TELUR IKAN MANYUNG BEKU","Ariidae spp","0303.91.00"],
+[37,"FROZEN EEL FILLET","FILLET IKAN SIDAT BEKU","Anguilla spp","0304.93.00"],
+[38,"LIVE MUD CRAB","KEPITING BAKAU HIDUP","Scylla spp","0306.33.91"],
+[39,"FROZEN COOKED CRAB","KEPITING MASAK BEKU/OLAHAN KEPITING BEKU","Scylla spp","0306.93.29"],
+[40,"FROZEN MUD CRAB","KEPITING BAKAU BEKU","Scylla spp","0306.33.91"],
+[41,"FRESH MUD CRAB","KEPITING BAKAU SEGAR","Scylla spp","0306.33.91"],
+[42,"BLACK TIGER FROZEN SHRIMP","UDANG WINDU BEKU","Penaeus monodon","0306.17.19"],
+[43,"FRESH GIANT TIGER PRAWN","UDANG WINDU SEGAR","Penaeus monodon","0306.36.31"],
+[44,"DRIED SHRIMP","UDANG KERING","Metapenaeus spp","0306.95.21"],
+[45,"FRESH WHITE SHRIMP","UDANG PUTIH SEGAR","Penaeus merguiensis","0306.36.39"],
+[46,"FROZEN WHITE SHRIMP","UDANG PUTIH BEKU","Penaeus merguiensis","0306.17.19"],
+[47,"PINK FROZEN SHRIMP","UDANG PINK BEKU","Metapenaeus affinis","0306.17.19"],
+[48,"PINK FRESH SHRIMP","UDANG PINK SEGAR","Metapenaeus affinis","0306.36.39"],
+[49,"YELLOW FROZEN SHRIMP","UDANG KUNING BEKU","Penaeus indicus","0306.17.19"],
+[50,"YELLOW FRESH SHRIMP","UDANG KUNING SEGAR","Penaeus indicus","0306.36.39"],
+[51,"LIVE BLOOD COCKLE","KERANG DARAH HIDUP","Anadara granosa","0307.71.10"],
+[52,"FRESH BLOOD COCKELS","KERANG DARAH","Anadara granosa","0307.71.20"],
+[53,"LIVE CLAM","KERANG HIDUP","Meretrix spp","0307.71.10"],
+[54,"LIVE SNAIL","SIPUT/KEONG","Pomacea canaliculata / Viviparus spp. / Haliotis spp","0307.60.10"],
+[55,"HORN SNAIL","KEONG TANDUK/SIPUT TANDUK/KEONG BAKAU/SIPUT BAKAU","Telescopium telescopium","0307.60.10"],
+[56,"FRESH FOURFINGER THREADFIN","IKAN SENANGIN SEGAR/IKAN KURAU SEGAR","Eleutheronema tetradactylum","0302.89.19"],
+[57,"FROZEN FOURFINGER THREADFIN","IKAN SENANGIN BEKU/IKAN KURAU BEKU","Eleutheronema tetradactylum","0303.89.19"],
+[58,"DRIED FOURFINGER THREADFIN","IKAN SENANGIN KERING/IKAN KURAU KERING","Eleutheronema tetradactylum","0305.69.10"],
+[59,"FRESH LEOPARD GROUPER FISH","IKAN KERAPU MACAN SEGAR","Epinephelus fuscoguttatus","0302.89.11"],
+[60,"FROZEN LEOPARD GROUPER FISH","IKAN KERAPU MACAN BEKU","Epinephelus fuscoguttatus","0303.89.11"],
+[61,"FRESH CHINESE POMFRET","IKAN BAWAL RAJA/TIONGKOK SEGAR","Pampus chinensis","0303.89.19"],
+[62,"FROZEN CHINESE POMFRET","IKAN BAWAL RAJA/TIONGKOK BEKU","Pampus chinensis","0303.59.20"],
+[63,"FRESH CONGER EEL","IKAN SIDAT BELUT SEGAR","Conger spp","0302.89.19"],
+[64,"FROZEN CONGER EEL","IKAN SIDAT BELUT BEKU","Conger spp","0303.89.19"],
+[65,"FRESH YELLOW PIKE CONGER","IKAN BELUT PIKE KUNING SEGAR","Muraenesox cinereus","0302.89.19"],
+[66,"LIVE SAND GOBY","IKAN BETUTU HIDUP","Oxyeleotris marmorata","0301.99.49"],
+[67,"FRESH MARBLE GOBY","IKAN BETUTU SEGAR","Oxyeleotris marmorata","0302.89.29"],
+[68,"FROZEN MARBLE GOBY","IKAN BETUTU BEKU","Oxyeleotris marmorata","0303.89.29"],
+[69,"LIVE LEOPARD CORAL GROUPER","IKAN KERAPU HIDUP","Plectropomus leopardus","0301.99.33"],
+[70,"FRESH BARRACUDA","IKAN ALU ALU SEGAR","Sphyraena sp.","0302.89.16"],
+[71,"FROZEN BARRACUDA","IKAN ALU ALU BEKU","Sphyraena sp.","0303.89.16"],
+[72,"FRESH MOZAMBIQUE TILAPIA","IKAN MUJAIR SEGAR","Oreochromis mossambicus","0302.71.00"],
+[73,"FROZEN MOZAMBIQUE TILAPIA","IKAN MUJAIR SEGAR","Oreochromis mossambicus","0303.23.00"],
+[74,"FROZEN SQUID","CUMI-CUMI BEKU","loligo Sp.","0307.43.10"],
+[75,"BANANA PRAWN","UDANG BANANA","Penaeus","0306.36.39"],
+[85,"QUEENFISH","IKAN KUWE","Caranx ignobilis","0302.89.29"],
+[86,"BETTA FISH","IKAN CUPANG","Betta spp.","0301.11.93"]
+];
+
+function detectStatus(idName){
+  const s = idName.toUpperCase();
+  if(s.includes('HIDUP')) return 'hidup';
+  if(s.includes('BEKU')) return 'beku';
+  if(s.includes('KERING')) return 'kering';
+  if(s.includes('MASAK') || s.includes('OLAHAN')) return 'olahan';
+  if(s.includes('SEGAR')) return 'segar';
+  return 'lain';
+}
+
+const STATUS_LABEL = {
+  segar: 'Segar', beku: 'Beku', kering: 'Kering',
+  hidup: 'Hidup', olahan: 'Olahan', lain: 'Lainnya'
+};
+
+const rowsData = DATA.map(d => ({
+  no: d[0], en: d[1], id: d[2], latin: d[3], hs: d[4],
+  status: detectStatus(d[2])
+}));
+
+let activeFilter = 'all';
+
+const filterRow = document.getElementById('filterRow');
+const filterDefs = [
+  {key:'all', label:'Semua'},
+  {key:'segar', label:'Segar'},
+  {key:'beku', label:'Beku'},
+  {key:'hidup', label:'Hidup'},
+  {key:'kering', label:'Kering'},
+  {key:'olahan', label:'Olahan'},
+];
+filterDefs.forEach(f=>{
+  const el = document.createElement('div');
+  el.className = 'chip' + (f.key==='all' ? ' active' : '');
+  el.textContent = f.label;
+  el.dataset.key = f.key;
+  el.addEventListener('click', ()=>{
+    activeFilter = f.key;
+    document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));
+    el.classList.add('active');
+    render();
+  });
+  filterRow.appendChild(el);
+});
+
+const rowsContainer = document.getElementById('rows');
+const countLine = document.getElementById('countLine');
+const searchInput = document.getElementById('searchInput');
+
+function render(){
+  const q = searchInput.value.trim().toLowerCase();
+  const filtered = rowsData.filter(r=>{
+    const matchesFilter = activeFilter==='all' || r.status===activeFilter;
+    if(!matchesFilter) return false;
+    if(!q) return true;
+    return (
+      r.en.toLowerCase().includes(q) ||
+      r.id.toLowerCase().includes(q) ||
+      r.latin.toLowerCase().includes(q) ||
+      r.hs.toLowerCase().includes(q) ||
+      r.hs.replace(/\./g,'').includes(q.replace(/\./g,''))
+    );
+  });
+
+  countLine.innerHTML = `Menampilkan <b>${filtered.length}</b> dari <b>${rowsData.length}</b> komoditas`;
+
+  if(filtered.length===0){
+    rowsContainer.innerHTML = `<div class="empty">Tidak ada komoditas yang cocok. Coba kata kunci lain, misalnya nama ikan, nama latin, atau kode HS.</div>`;
+    return;
+  }
+
+  rowsContainer.innerHTML = filtered.map(r=>`
+    <div class="row">
+      <span class="no">${r.no}</span>
+      <span>
+        <span class="name-en">${r.en}</span>
+      </span>
+      <span>
+        <span class="name-id">${r.id}</span><br>
+        <span class="latin">${r.latin}</span>
+      </span>
+      <span><span class="status-tag status-${r.status}">${STATUS_LABEL[r.status]}</span></span>
+      <span class="hs-code">${r.hs}</span>
+    </div>
+  `).join('');
+}
+
+searchInput.addEventListener('input', render);
+render();
+</script>
+</body>
+</html>
